@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dark-mode-markdown-plan
+expected_outcome: |
+  A work-plan.md that schedules the dark mode work from Mon Jan 11 to review-ready Fri Jan 15,
+  leaving time for Jordan's one-day review, with an owner on every step, a risk or spike early
+  (the 40 hard-coded screens), a cut order, and steps for Alex and Claude that run in parallel.

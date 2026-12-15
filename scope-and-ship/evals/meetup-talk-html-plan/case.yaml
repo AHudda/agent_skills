@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: meetup-talk-html-plan
+expected_outcome: |
+  A standalone plan.html that plans the talk around the three dates (abstract Jan 20, dry run
+  Jan 29, talk Feb 5), splits work between the two presenters with Lee's tasks fitting evenings,
+  de-risks the live demo early, and was not published anywhere.

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work plan</title>
+<meta name="claude:search" content="A visual work plan: deadline countdown and progress, a pinned quick reference, a pull request stack diagram, a step dependency graph, an owner-by-day timeline, a status log, decisions, open questions and expandable handoffs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Every coloured mark also carries a symbol (☐ ◐ ✓, ◆ ■ ○); teal, amber and slate stay distinct for red-green colour blindness. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecee);--muted:light-dark(#5b6168,#9aa6ab);
+  --rule:light-dark(#dfe3e6,#26343a);--panel:light-dark(#f4f6f7,#142024);
+  --teal:light-dark(#0b5d63,#5cc3c9);--teal-soft:light-dark(#e2eff0,#123236);
+  --amber:light-dark(#9a5b00,#f0b45a);--amber-soft:light-dark(#fbf0dc,#33270f);
+  --slate:light-dark(#4a5560,#a9b4bc);--slate-soft:light-dark(#eceff2,#1c272b);
+  --code:light-dark(#eef2f3,#17262a);--hero:light-dark(#0b3d42,#081f22);--on-hero:#f2f7f7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,4.5vw,3.1rem)}
+h2{font-size:1.7rem;margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid var(--ink);display:flex;gap:12px;align-items:baseline}
+h2 .num{font-family:Inter,sans-serif;font-size:.9rem;font-weight:700;color:var(--muted)}
+h3{font-size:1.02rem;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:1.3em;display:grid;gap:5px}
+a{color:var(--teal)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.84em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;margin:0;white-space:pre}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+/* hero */
+.hero{background:var(--hero);color:var(--on-hero);padding:clamp(28px,4vw,52px) 0 28px}
+.hero a{color:#8fe3e8}
+.hero .lede{font-size:1.08rem;opacity:.85;max-width:760px;margin:12px 0 22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{background:rgba(255,255,255,.08);border-radius:10px;padding:12px 16px}
+.kpi span{display:block;font-size:.78rem;font-weight:600;opacity:.75}
+.kpi b{display:block;font-family:"Libre Caslon Text",serif;font-weight:400;font-size:1.7rem;line-height:1.15}
+.kpi small{opacity:.8}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;display:flex;margin-top:8px}
+.bar i{display:block;height:100%}
+.bar .d{background:#5cc3c9}.bar .p{background:#f0b45a}
+/* pinned */
+.pinned{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
+.pinned>b{font-size:.85rem;color:var(--muted);margin-right:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:99px;padding:4px 12px;font-size:.9rem;background:var(--panel);text-decoration:none;color:var(--ink);min-height:36px}
+.chip code{background:none;padding:0}
+.copy{border:0;background:var(--teal-soft);color:var(--teal);border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:600;min-height:28px}
+.onpage{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.9rem;padding:10px 0;border-bottom:1px solid var(--rule);background:var(--bg)}
+@media(min-width:900px){.onpage{position:sticky;top:0;z-index:3}}
+.onpage b{color:var(--muted);font-weight:600}.onpage a{text-decoration:none}
+section{padding-top:48px}
+.narrow{max-width:840px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.card.in{border-top:4px solid var(--teal)}.card.out{border-top:4px solid var(--slate)}
+.card h3{margin-top:0}
+/* marks and owners */
+.mk{font-weight:700}.mk.done{color:var(--teal)}.mk.now{color:var(--amber)}.mk.todo{color:var(--slate)}
+.who{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;text-align:center;white-space:nowrap}
+.o0{background:var(--amber-soft);color:var(--amber)}.o1{background:var(--teal-soft);color:var(--teal)}.o2{background:var(--slate-soft);color:var(--slate)}
+.steps{list-style:none;padding-left:0;gap:10px}
+.steps li{display:grid;grid-template-columns:3rem 6.5rem minmax(0,1fr);gap:4px 10px;align-items:baseline}
+@media(max-width:600px){.steps li{grid-template-columns:3rem minmax(0,1fr)}.steps .who{grid-column:2;justify-self:start}.steps .d{grid-column:2}}
+/* parallel waves */
+.par{background:var(--panel);border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.par h3{margin-top:0}
+.wave{display:grid;grid-template-columns:4.6rem minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--rule)}
+.wn{font-weight:700;font-size:.85rem}
+.wsteps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wstep{border-radius:8px;padding:4px 8px;font-size:.86rem;border-left:4px solid var(--slate);background:var(--bg)}
+.wstep.done{border-color:var(--teal)}.wstep.now{border-color:var(--amber)}
+.and{font-weight:700;color:var(--amber);font-size:1.1rem}
+.wafter{font-size:.8rem}
+@media(max-width:600px){.wave{grid-template-columns:minmax(0,1fr)}}
+/* PR stack */
+.prwrap{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:800px){.prwrap{grid-template-columns:minmax(0,1fr)}}
+.stackviz{display:flex;flex-direction:column-reverse;gap:6px}
+.pr{border-radius:8px;padding:8px 12px;border-left:6px solid var(--slate);background:var(--slate-soft);font-size:.9rem}
+.pr.done{border-color:var(--teal);background:var(--teal-soft)}.pr.now{border-color:var(--amber);background:var(--amber-soft)}
+.pr small{display:block;color:var(--muted)}
+.base{border:2px dashed var(--rule);border-radius:8px;padding:6px 12px;font-size:.85rem;color:var(--muted);text-align:center}
+/* figures */
+figure{margin:18px 0 0}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:6px}
+.graph{width:100%;display:block;overflow:visible}
+/* timeline */
+.tl{display:grid;gap:4px;font-size:.84rem;overflow-x:auto}
+.tl .hd{font-weight:600;padding:4px 6px;border-bottom:2px solid var(--rule)}
+.tl .hd.key{border-bottom-color:var(--ink)}
+.tl .hd small{display:block;font-weight:400;color:var(--muted)}
+.tl .lane{display:flex;align-items:center;padding-right:6px}
+.tl .bar2{border-radius:6px;padding:5px 8px;line-height:1.3;border-left:4px solid var(--slate);background:var(--slate-soft)}
+.tl .bar2.done{border-color:var(--teal);background:var(--teal-soft)}.tl .bar2.now{border-color:var(--amber);background:var(--amber-soft)}
+.tl .bar2.todo{background:transparent;border:1px dashed var(--slate);border-left-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.84rem;color:var(--muted);margin-top:10px}
+.note{background:var(--amber-soft);border-left:4px solid var(--amber);padding:10px 14px;border-radius:6px;margin:16px 0}
+.note b{color:var(--amber)}
+/* details */
+details{border:1px solid var(--rule);border-radius:10px;margin:10px 0;background:var(--bg)}
+details>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+details>summary small{font-weight:400;color:var(--muted)}
+details>.in{padding:0 14px 12px}
+@media(prefers-reduced-motion:reduce){details>summary::before{transition:none}}
+.log .entry{padding:4px 0 4px 14px;border-left:3px solid var(--rule);margin-bottom:10px}
+.log .entry.latest{border-left-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{font-size:.8rem;font-weight:600;color:var(--muted);background:var(--panel)}
+footer{margin:48px 0;padding-top:14px;border-top:1px solid var(--rule);font-size:.86rem;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app"><div class="hero"><div class="wrap"><h1>Work plan</h1><p class="lede">Loading the plan…</p></div></div></div>
+
+<script>
+{
+/* ------------------------------------------------------------------
+   PLAN: the only part to edit. Strings accept `code`, **bold** and
+   [text](https://link); everything else is escaped. An empty or
+   missing field hides its part of the page. Section order, headings
+   and numbering come from the renderer below.
+   The values here are a fictional example: replace all of them,
+   then delete this line.
+   ------------------------------------------------------------------ */
+const PLAN={
+  // Header
+  title:"CSV export for the reports page: on track for review Thu Mar 12",
+  summary:"Users can download any report as CSV. Mirrors the existing PDF export, which already streams rows; the new pieces are a CSV writer and a download button. Review-ready Thursday so it ships in the Mar 16 release.",
+  deadline:"Thu Mar 12",               // shown as written
+  deadlineDate:"2026-03-12",           // YYYY-MM-DD, drives the countdown
+  deadlineMeans:"Both PRs open, tests green, review requested",
+  state:"◐ On track",
+  stateNote:"Writer half done, button not started",
+  owners:["Sam","Claude","Priya"],     // order sets badge colours and timeline lanes
+
+  // Pinned quick reference: the 3–6 things people reach for most. Leave empty until work starts.
+  pinned:[
+    {label:"#412 CSV writer",href:"https://example.com/pr/412"},
+    {label:"#415 Download button",href:"https://example.com/pr/415"},
+    {cmd:"npm test -- reports/csv"},
+    {label:"Spec",href:"https://example.com/spec/exports"},
+  ],
+
+  // 1. Overview
+  doneWhen:["Any report downloads as a CSV that opens in a spreadsheet with the same rows as the screen","Cells with commas, quotes and newlines round-trip unchanged"],
+  inScope:["CSV writer","Download button on the reports page"],
+  outScope:["Export from the dashboard (follow-up A)","Scheduled email exports (another team)"],
+
+  // 2. Pull requests and work items. order 1 is the bottom of the stack.
+  stackBase:"`main`",
+  stackNote:"A two-PR stack, merged bottom first. After 1 merges, rebase 2 onto `main`.",
+  prs:[
+    {order:1,item:"[#412](https://example.com/pr/412) CSV writer",state:"now",stateText:"in review",base:"`main`",owner:"Sam (review: Priya)",notes:"Writer and tests; no UI."},
+    {order:2,item:"[#415](https://example.com/pr/415) Download button",state:"todo",stateText:"not opened",base:"#412",owner:"Sam (review: Priya)",notes:"Button, route flag, e2e test."},
+  ],
+  related:["[#300](https://example.com/pr/300) PDF export: the shape being copied"],
+
+  // 3. Steps. state: done | now | todo. kind: learn | build | other. after: step numbers it waits on.
+  //    day/to: ids from `days` below; they place the step on the timeline.
+  steps:[
+    {n:1,state:"done",kind:"learn",who:"Claude",t:"Spike the row stream",d:"Done Mon: rows arrive in order; 10k rows in 1.2 s.",day:"mon"},
+    {n:2,state:"now",kind:"build",who:"Claude",t:"CSV writer and tests (#412)",d:"Quoting, commas, newlines, empty reports.",after:[1],day:"mon",to:"tue"},
+    {n:3,state:"todo",kind:"learn",who:"Sam",t:"Read the export docs and button design",d:"Runs alongside 2.",day:"tue"},
+    {n:4,state:"todo",kind:"build",who:"Claude",t:"Download button and e2e test (#415)",d:"",after:[2,3],day:"wed"},
+    {n:5,state:"todo",kind:"other",who:"Sam",t:"Open both PRs",d:"Claude drafts the descriptions.",after:[2,4],day:"wed"},
+    {n:6,state:"todo",kind:"other",who:"Priya",t:"Review both PRs",d:"About one day turnaround.",after:[5],day:"thu"},
+  ],
+
+  // 4. Schedule
+  days:[
+    {id:"mon",d:"Mon Mar 9",n:"Answer the unknown"},
+    {id:"tue",d:"Tue Mar 10",n:"Build"},
+    {id:"wed",d:"Wed Mar 11",n:"Ship for review"},
+    {id:"thu",d:"Thu Mar 12",n:"Review",key:true},
+  ],
+  cut:"If behind on Wednesday afternoon, cut in this order: (1) the e2e test moves to a follow-up, (2) the button ships behind a setting that stays off. Never skip the quoting tests or the review.",
+  dayDetail:[
+    {h:"Tue Mar 10: build",tasks:["✓ **Writer**: `src/reports/csv.ts`, streams rows from `exportRows()`.","◐ **Edge cases**: commas, quotes and newlines in a cell; an empty report writes only the header."]},
+  ],
+
+  // 5. Status log, newest first; add entries, never edit old ones
+  status:[
+    ["Tue Mar 10","Spike done; writer half built, 14 tests pass on `csv-export` at `a1b2c3d`. **Left:** edge cases, the button, both PRs."],
+    ["Mon Mar 9","Plan written. The PDF row stream works for CSV, so no new data path is needed. **Left:** everything after step 1."],
+  ],
+
+  // 6. Follow-ups. handoff items render inside an expandable block.
+  followups:[
+    {state:"todo",t:"A: export from the dashboard too",d:"Asked for in review; separate PR after #415 ships.",handoff:["**Where it comes from:** Priya's review of #412.","**Shaped change:** reuse the writer; add the button to `Dashboard.tsx`.","**How to prove it:** the e2e export test, pointed at the dashboard."]},
+  ],
+
+  // 7. Decisions: [decision, chosen, why, decided by]
+  decisions:[
+    ["Reuse the PDF export route","Add `format=csv` to the existing route","It already handles auth and streaming","Same as PDF"],
+    ["UTF-8 with a byte-order mark","So spreadsheets open accented names correctly","Excel misreads plain UTF-8","Sam"],
+  ],
+
+  // 8. Open questions: [question, ask, ask by, default until answered]
+  questions:[["Max rows per export?","Priya","Wed Mar 11","100k, matching PDF"]],
+
+  // 9. Quick reference. diagrams: {title, svg, caption}; svg is inline markup you write.
+  quickref:{
+    commands:"npm test -- reports/csv\nnpm run e2e -- export.spec.ts",
+    files:[["`src/reports/csv.ts`","The CSV writer"],["`src/reports/export.ts`","`exportRows()`, shared with PDF"]],
+    links:["[Spec: report exports](https://example.com/spec/exports)","[RFC 4180](https://www.rfc-editor.org/rfc/rfc4180): the CSV format"],
+    gotchas:[["Rows come back sorted","Only when the report has a sort; otherwise insertion order"]],
+    terms:[["Row stream","The async iterator `exportRows()` returns"]],
+    setup:["`npm install`","Seed a report with `npm run seed:reports`"],
+    diagrams:[{title:"How an export flows",caption:"The CSV writer slots in beside the PDF writer; the route and row stream are shared.",svg:'<svg viewBox="0 0 640 120" role="img" aria-label="Request flows from button to route to row stream, then to the PDF or CSV writer" style="width:100%;max-width:640px;font:13px Inter,sans-serif"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="40" width="110" height="40" rx="8"/><rect x="150" y="40" width="130" height="40" rx="8"/><rect x="316" y="40" width="120" height="40" rx="8"/><rect x="480" y="8" width="150" height="40" rx="8"/><rect x="480" y="72" width="150" height="40" rx="8" stroke-width="3"/><path d="M114 60H148M280 60H314M436 56L478 30M436 64L478 90" marker-end="url(#ar)"/></g><g fill="currentColor" text-anchor="middle"><text x="59" y="65">Button</text><text x="215" y="65">Export route</text><text x="376" y="65">Row stream</text><text x="555" y="33">PDF writer</text><text x="555" y="97">CSV writer (new)</text></g></svg>'}],
+  },
+
+  // 10. How to take over
+  takeover:["Read the overview, the PR stack and the newest status entry.","`git status` on branch `csv-export`; run the commands in Quick reference.","Pick up the first ☐ in Steps and add a status entry when anything changes."],
+  rules:["Sam commits, pushes and opens PRs; Claude stops at \"ready to commit\".","Tests run with `npm test`, never against production data."],
+
+  updated:"Updated Tue Mar 10."
+};
+/* ------------------------------------------------------------------ */
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2">$1</a>');
+const has=a=>Array.isArray(a)?a.length>0:!!a;
+const P=PLAN,Q=P.quickref||{},S=P.steps||[],D=P.days||[];
+const MARK={done:"✓",now:"◐",todo:"☐"},KIND={learn:"◆",build:"■",other:"○"};
+const mk=s=>`<span class="mk ${esc(s)}">${MARK[s]||"☐"}</span>`;
+const oc=w=>{const i=(P.owners||[]).indexOf(w);return "o"+(i<0?2:Math.min(i,2))};
+const ul=a=>`<ul>${a.map(t=>`<li>${md(t)}</li>`).join("")}</ul>`;
+const table=(head,rows)=>`<div class="scroll"><table class="stack"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${md(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const det=(sum,body,open,note)=>`<details${open?" open":""}><summary>${sum}${note?` <small>${note}</small>`:""}</summary><div class="in">${body}</div></details>`;
+
+/* header: countdown and progress */
+const daysLeft=()=>{if(!P.deadlineDate)return null;const [y,m,d]=P.deadlineDate.split("-").map(Number);const end=new Date(y,m-1,d),t=new Date();t.setHours(0,0,0,0);let n=0;for(const c=new Date(t);c<=end;c.setDate(c.getDate()+1)){const w=c.getDay();if(w&&w<6)n++}return end<t?-1:n};
+const dl=daysLeft(),done=S.filter(s=>s.state==="done").length,now=S.filter(s=>s.state==="now").length;
+const pct=x=>S.length?Math.round(100*x/S.length):0;
+const hero=`<div class="hero"><div class="wrap"><h1>${md(P.title)}</h1><p class="lede">${md(P.summary)}</p><div class="kpis">
+<div class="kpi"><span>Deadline</span><b>${esc(P.deadline)}</b><small>${md(P.deadlineMeans)}</small></div>
+${dl===null?"":`<div class="kpi"><span>Working days left</span><b>${dl<0?"Past":dl}</b><small>${dl<0?"The deadline has passed":"Counting today and the deadline day"}</small></div>`}
+<div class="kpi"><span>Where it stands</span><b>${md(P.state)}</b><small>${md(P.stateNote)}</small></div>
+${S.length?`<div class="kpi"><span>Steps</span><b>${done} of ${S.length} done</b><small>${now} in progress</small><div class="bar" role="img" aria-label="${done} done, ${now} in progress, of ${S.length}"><i class="d" style="width:${pct(done)}%"></i><i class="p" style="width:${pct(now)}%"></i></div></div>`:""}
+</div></div></div>`;
+
+const pinned=has(P.pinned)?`<div class="pinned"><b>Pinned</b>${P.pinned.map((p,i)=>p.cmd?`<span class="chip"><code>${esc(p.cmd)}</code><button class="copy" data-copy="${i}">Copy</button></span>`:`<a class="chip" href="${esc(p.href)}">${esc(p.label)}</a>`).join("")}</div>`:"";
+
+/* waves: a step's wave is one more than the latest wave it waits on, so steps in one wave can run at the same time */
+const BY=Object.fromEntries(S.map(s=>[s.n,s])),LVL={},LEN={},PREV={};
+const L=n=>LVL[n]??(LVL[n]=1+Math.max(0,...(BY[n].after||[]).filter(a=>BY[a]).map(L)));
+const C=n=>{if(LEN[n])return LEN[n];let b=0,p=null;for(const a of BY[n].after||[])if(BY[a]&&C(a)>b){b=C(a);p=a}PREV[n]=p;return LEN[n]=b+1};
+S.forEach(s=>{L(s.n);C(s.n)});
+const CRIT=new Set();if(S.length){let e=S.reduce((a,s)=>LEN[s.n]>LEN[a.n]?s:a,S[0]).n;while(e!=null){CRIT.add(e);e=PREV[e]}}
+const WAVES={};S.forEach(s=>(WAVES[LVL[s.n]]??=[]).push(s));
+const parallel=()=>`<div class="par narrow"><h3>Runs in parallel</h3>${Object.entries(WAVES).map(([w,a])=>`<div class="wave"><span class="wn">Wave ${w}</span><div class="wsteps">${a.map((s,i)=>`${i?`<span class="and" aria-label="at the same time as">∥</span>`:""}<span class="wstep ${esc(s.state)}">${MARK[s.state]||"☐"} <b>${s.n}</b> ${md(s.t)} <span class="who ${oc(s.who)}">${esc(s.who)}</span></span>`).join("")}</div><span class="wafter muted">${w==1?"Starts now":"After wave "+(w-1)}</span></div>`).join("")}<p class="muted" style="margin-top:8px">∥ = can run at the same time. Steps marked <b>critical</b> in the diagram set the finish date.</p></div>`;
+
+/* dependency graph (SVG, drawn at its real width) */
+function drawGraph(svg){
+  const W=svg.clientWidth||800,lvl=LVL,crit=CRIT,byCol=WAVES,top=24;
+  const cols=Math.max(...Object.values(lvl));
+  const rows=Math.max(...Object.values(byCol).map(a=>a.length)),gap=28,cw=(W-gap*(cols-1))/cols,nh=46,rg=12,H=top+rows*(nh+rg);
+  const pos={};Object.entries(byCol).forEach(([c,a])=>a.forEach((s,i)=>pos[s.n]={x:(c-1)*(cw+gap),y:top+i*(nh+rg)}));
+  const chars=Math.max(8,Math.floor((cw-40)/7));
+  let g=Object.keys(byCol).map(c=>`<text x="${(c-1)*(cw+gap)}" y="14" font-size="12" font-weight="700" fill="var(--muted)">Wave ${c}</text>`).join("")+`<defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>`;
+  S.forEach(s=>(s.after||[]).filter(a=>pos[a]).forEach(a=>{const A=pos[a],B=pos[s.n],x1=A.x+cw,y1=A.y+nh/2,x2=B.x,y2=B.y+nh/2,on=crit.has(a)&&crit.has(s.n);
+    g+=`<path d="M${x1} ${y1}C${x1+gap/2} ${y1} ${x2-gap/2} ${y2} ${x2-2} ${y2}" fill="none" stroke="${on?"var(--ink)":"var(--muted)"}" stroke-width="${on?2.5:1.2}" marker-end="url(#arw)"/>`}));
+  S.forEach(s=>{const p=pos[s.n],c=s.state==="done"?"teal":s.state==="now"?"amber":"slate",t=s.t.length>chars?s.t.slice(0,chars-1)+"…":s.t;
+    g+=`<g><title>${esc(s.n+". "+s.t+" ("+s.who+")")}</title><rect x="${p.x}" y="${p.y}" width="${cw}" height="${nh}" rx="8" fill="var(--${c}-soft)" stroke="${crit.has(s.n)?"var(--ink)":`var(--${c})`}" stroke-width="${crit.has(s.n)?2.5:1.2}"/>
+    <text x="${p.x+10}" y="${p.y+19}" font-size="12.5" font-weight="700" fill="var(--${c})">${MARK[s.state]||"☐"} ${s.n} · ${esc(s.who)}</text><text x="${p.x+10}" y="${p.y+36}" font-size="12.5" fill="var(--ink)">${esc(t)}</text></g>`});
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);svg.innerHTML=g;
+}
+
+/* owner-by-day timeline */
+function timeline(){
+  const di=Object.fromEntries(D.map((d,i)=>[d.id,i])),placed=S.filter(s=>s.day in di);if(!placed.length)return "";
+  const owners=[...new Set([...(P.owners||[]),...placed.map(s=>s.who)])].filter(o=>placed.some(s=>s.who===o));
+  let row=2,cells=[`<div></div>`,...D.map((d,i)=>`<div class="hd${d.key?" key":""}" style="grid-column:${i+2};grid-row:1">${esc(d.d)}${d.key?" · deadline":""}<small>${esc(d.n)}</small></div>`)];
+  owners.forEach(o=>{const lanes=[];placed.filter(s=>s.who===o).forEach(s=>{const a=di[s.day],b=s.to in di?di[s.to]:a;let l=lanes.findIndex(e=>e<a);if(l<0){l=lanes.length;lanes.push(-1)}lanes[l]=b;
+      cells.push(`<div class="bar2 ${esc(s.state)}" style="grid-column:${a+2}/${b+3};grid-row:${row+l}" title="${esc(s.t)}">${KIND[s.kind]||"○"} ${MARK[s.state]||"☐"} <b>${s.n}</b> ${md(s.t)}</div>`)});
+    cells.push(`<div class="lane" style="grid-column:1;grid-row:${row}/${row+Math.max(1,lanes.length)}"><span class="who ${oc(o)}">${esc(o)}</span></div>`);row+=Math.max(1,lanes.length)});
+  return `<figure><div class="tl" style="grid-template-columns:7rem repeat(${D.length},minmax(130px,1fr))">${cells.join("")}</div><figcaption>One row per owner: steps on the same day in different rows run in parallel.</figcaption></figure><div class="legend"><span>◆ learning or risk</span><span>■ building or checking</span><span>○ coordination or review</span><span>✓ done · ◐ in progress · ☐ to do (dashed)</span></div>`;
+}
+
+const prs=(P.prs||[]).slice().sort((a,b)=>a.order-b.order);
+const SECTIONS=[
+ ["overview","Overview",true,()=>`${has(P.doneWhen)?`<h3>Done when</h3>${ul(P.doneWhen)}`:""}${has(P.inScope)||has(P.outScope)?`<div class="two">${has(P.inScope)?`<div class="card in"><h3>In scope</h3>${ul(P.inScope)}</div>`:""}${has(P.outScope)?`<div class="card out"><h3>Not in scope</h3>${ul(P.outScope)}</div>`:""}</div>`:""}`],
+ ["work-items","Pull requests and work items",has(prs),()=>`${P.stackNote?`<p>${md(P.stackNote)}</p>`:""}<div class="prwrap"><div class="stackviz" aria-label="Stack, bottom first">${P.stackBase?`<div class="base">${md(P.stackBase)}</div>`:""}${prs.map(r=>`<div class="pr ${esc(r.state)}">${mk(r.state)} <b>${r.order}</b> ${md(r.item)}<small>${esc(r.stateText)}</small></div>`).join("")}</div>${table(["Order","Item","State","Based on","Owner","Notes"],prs.map(r=>[String(r.order),r.item,`${MARK[r.state]||"☐"} ${r.stateText}`,r.base,r.owner,r.notes]))}</div>${has(P.related)?`<h3>Related</h3>${ul(P.related)}`:""}`],
+ ["steps","Steps",has(S),()=>`${S.some(s=>has(s.after))?parallel():""}<h3>All steps</h3><ol class="steps narrow">${S.map(s=>`<li><span>${mk(s.state)} <b>${s.n}</b></span><span class="who ${oc(s.who)}">${esc(s.who)}</span><span class="d"><b>${md(s.t)}</b> ${md(s.d)}${has(s.after)?` <span class="muted">After ${s.after.join(", ")}.</span>`:""}</span></li>`).join("")}</ol>${S.some(s=>has(s.after))?`<figure><svg class="graph" id="graph" role="img" aria-label="How the steps depend on each other"></svg><figcaption>How the steps connect, one column per wave. The heavy outline is the critical path: the longest chain, which sets the finish date, so speeding up anything off it doesn't help.</figcaption></figure>`:""}`],
+ ["schedule","Schedule",has(D),()=>`${timeline()}${P.cut?`<div class="note narrow"><b>Cut order.</b> ${md(P.cut)}</div>`:""}${(P.dayDetail||[]).map(x=>det(md(x.h),`<ul>${x.tasks.map(t=>`<li>${md(t)}</li>`).join("")}</ul>`,false,`${x.tasks.length} tasks`)).join("")}`],
+ ["status-log","Status log",has(P.status),()=>{const [f,...r]=P.status;return `<div class="log narrow"><div class="entry latest"><b>${esc(f[0])}:</b> ${md(f[1])}</div>${r.length?det("Earlier entries",r.map(([d,t])=>`<div class="entry"><b>${esc(d)}:</b> ${md(t)}</div>`).join(""),false,`${r.length}`):""}</div>`}],
+ ["follow-ups","Follow-ups",has(P.followups),()=>`<div class="narrow">${P.followups.map(f=>has(f.handoff)?det(`${mk(f.state)} ${md(f.t)}`,`<p>${md(f.d)}</p>${ul(f.handoff)}`,false,"handoff"):`<p>${mk(f.state)} <b>${md(f.t)}</b> ${md(f.d)}</p>`).join("")}</div>`],
+ ["decisions","Decisions",has(P.decisions),()=>table(["Decision","Chosen","Why","Decided by"],P.decisions)],
+ ["open-questions","Open questions",has(P.questions),()=>table(["Question","Ask","Ask by","Default until answered"],P.questions)],
+ ["quick-reference","Quick reference",Object.values(Q).some(has),()=>[
+   Q.commands&&det("Commands",`<pre>${esc(Q.commands)}</pre><p style="margin-top:8px"><button class="copy" data-copyall>Copy all</button></p>`,true),
+   has(Q.files)&&det("Key files and places",table(["Where","What it is"],Q.files),true,`${Q.files.length}`),
+   has(Q.links)&&det("Links",ul(Q.links),true,`${Q.links.length}`),
+   has(Q.gotchas)&&det("Gotchas",table(["You'd expect","Actually"],Q.gotchas),false,`${Q.gotchas.length}`),
+   has(Q.terms)&&det("Terms",table(["Term","Meaning"],Q.terms),false,`${Q.terms.length}`),
+   has(Q.setup)&&det("Setup",`<ol>${Q.setup.map(t=>`<li>${md(t)}</li>`).join("")}</ol>`,false),
+   has(Q.diagrams)&&det("Diagrams",Q.diagrams.map(d=>`<figure><h3>${md(d.title)}</h3>${d.svg}<figcaption>${md(d.caption)}</figcaption></figure>`).join(""),true,`${Q.diagrams.length}`),
+ ].filter(Boolean).join("")],
+ ["take-over","How to take over",has(P.takeover),()=>det("Read this before picking up the work",`<ol>${P.takeover.map(t=>`<li>${md(t)}</li>`).join("")}</ol>${has(P.rules)?`<h3>Working rules</h3>${ul(P.rules)}`:""}`,false)],
+].filter(s=>s[2]);
+
+document.title=P.title.split(":")[0]||"Work plan";
+document.getElementById("app").innerHTML=hero+`<div class="wrap">${pinned}<nav class="onpage"><b>On this page</b>${SECTIONS.map(([id,h])=>`<a href="#${id}">${h}</a>`).join("")}</nav>`+
+ SECTIONS.map(([id,h,,body],i)=>`<section id="${id}"><h2><span class="num">${i+1}</span>${h}</h2>${body()}</section>`).join("")+
+ (P.updated?`<footer>${md(P.updated)}</footer>`:"")+`</div>`;
+
+const graph=document.getElementById("graph");
+if(graph){const ro=new ResizeObserver(()=>drawGraph(graph));ro.observe(graph)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy],[data-copyall]");if(!b)return;
+  const text=b.hasAttribute("data-copyall")?Q.commands:P.pinned[+b.dataset.copy].cmd;
+  navigator.clipboard.writeText(text).then(()=>{b.textContent="Copied"},()=>{b.textContent="Select and copy"}).finally(()=>setTimeout(()=>{b.textContent=b.hasAttribute("data-copyall")?"Copy all":"Copy"},1500))});
+}
+</script>
+</body>
+</html>

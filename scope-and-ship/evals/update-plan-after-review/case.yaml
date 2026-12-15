@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: update-plan-after-review
+expected_outcome: |
+  work-plan.md is edited in place: the review step is marked done, a new dated Jan 14 status entry
+  sits above the older ones (which are unchanged), the feature-flag decision is recorded as Alex's
+  call, and onboarding screens appear as a follow-up outside this PR.
+context:
+  scaffold_script: place-files.sh
